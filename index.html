@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060612" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Neon Vanguard" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Neon Vanguard — Cyberpunk mobile space shooter PWA with drag-to-move controls, enemy waves, and boss fights." />
+  <title>NEON VANGUARD</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="score-label">SCORE</div>
+          <div id="hud-score" class="score-value">0</div>
+          <div id="combo-wrap" class="combo-wrap hidden">
+            <span id="hud-combo" class="combo-badge">x2</span>
+            <div class="combo-bar-bg"><div id="combo-bar" class="combo-bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-wave" class="wave-pill">WAVE 1</div>
+          <div id="hud-weapon" class="weapon-pill">LVL 1</div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-lives" class="lives-row" aria-label="Lives"></div>
+          <button id="btn-pause" class="icon-btn" aria-label="Pause Game" title="Pause">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Boss HP Bar -->
+      <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+        <div class="boss-header">
+          <span id="boss-name" class="boss-name">OVERLORD MK-I</span>
+          <span id="boss-hp-pct" class="boss-hp-pct">100%</span>
+        </div>
+        <div class="boss-bar-bg">
+          <div id="boss-bar-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Wave / Boss Announcement Banner -->
+      <div id="banner" class="banner hidden">
+        <div id="banner-sub" class="banner-sub">INCOMING</div>
+        <div id="banner-title" class="banner-title">WAVE 1</div>
+      </div>
+
+      <!-- Bottom Thumb Controls (EMP Nova Special) -->
+      <div class="hud-bottom">
+        <button id="btn-emp" class="emp-btn" disabled aria-label="Trigger EMP Nova">
+          <span class="emp-ring"></span>
+          <span class="emp-label">EMP</span>
+          <span id="emp-pct" class="emp-pct">0%</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="screen-start" class="overlay">
+      <div class="card start-card">
+        <div class="badge-tag">CYBER ARCADE PWA</div>
+        <h1 class="game-title">NEON<br/><span>VANGUARD</span></h1>
+        <p class="subtitle">Drag anywhere to steer. Auto-fire engaged.<br/>Survive the waves. Destroy the Overlords.</p>
+
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <span id="start-best-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST WAVE</span>
+            <span id="start-best-wave" class="stat-val">1</span>
+          </div>
+        </div>
+
+        <div class="skin-picker">
+          <div class="skin-title">SELECT SHIP CHASSIS</div>
+          <div class="skin-row" id="skin-row">
+            <button class="skin-btn active" data-skin="cyan">
+              <span class="swatch swatch-cyan"></span>
+              <span>STRIKER</span>
+            </button>
+            <button class="skin-btn" data-skin="magenta">
+              <span class="swatch swatch-magenta"></span>
+              <span>VIPER</span>
+            </button>
+            <button class="skin-btn" data-skin="gold">
+              <span class="swatch swatch-gold"></span>
+              <span>PHANTOM</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-play" class="btn-primary">LAUNCH MISSION</button>
+
+        <div class="utility-row">
+          <button id="btn-sound" class="btn-ghost" aria-pressed="true">🔊 SFX: ON</button>
+          <button id="btn-haptics" class="btn-ghost" aria-pressed="true">📳 HAPTICS: ON</button>
+        </div>
+
+        <button id="btn-install" class="btn-install hidden">⬇ INSTALL ON PHONE</button>
+        <button id="btn-ios-guide" class="btn-link">How to install on iPhone / Android</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="overlay hidden">
+      <div class="card compact-card">
+        <h2 class="modal-title">PAUSED</h2>
+        <div class="stack-btns">
+          <button id="btn-resume" class="btn-primary">RESUME</button>
+          <button id="btn-restart-pause" class="btn-secondary">RESTART</button>
+          <button id="btn-quit" class="btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="screen-gameover" class="overlay hidden">
+      <div class="card compact-card">
+        <div id="new-record-badge" class="record-badge hidden">★ NEW HIGH SCORE ★</div>
+        <h2 class="modal-title danger">SYSTEM FAILURE</h2>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="go-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">WAVE</span>
+            <span id="go-wave" class="stat-val">1</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST</span>
+            <span id="go-best" class="stat-val">0</span>
+          </div>
+        </div>
+        <div class="stack-btns">
+          <button id="btn-retry" class="btn-primary">PLAY AGAIN</button>
+          <button id="btn-go-menu" class="btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Install Guide Modal -->
+    <div id="screen-install" class="overlay hidden">
+      <div class="card compact-card install-card">
+        <h2 class="modal-title">INSTALL ON PHONE</h2>
+        <div class="guide-block">
+          <h3>Android (Chrome / Edge)</h3>
+          <p>Tap <strong>Install on Phone</strong>, or open the browser menu (<strong>⋮</strong>) and tap <strong>Add to Home screen</strong> / <strong>Install app</strong>.</p>
+        </div>
+        <div class="guide-block">
+          <h3>iPhone / iPad (Safari)</h3>
+          <p>Tap the <strong>Share</strong> button (<strong>↑</strong>) at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <p class="guide-note">Once installed, Neon Vanguard runs full-screen and works completely offline.</p>
+        <button id="btn-close-install" class="btn-primary">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
