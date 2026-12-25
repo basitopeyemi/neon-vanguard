@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#141438"/>
+      <stop offset="65%" stop-color="#09091e"/>
+      <stop offset="100%" stop-color="#050510"/>
+    </radialGradient>
+    <linearGradient id="shipBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#00f0ff"/>
+      <stop offset="100%" stop-color="#0066ff"/>
+    </linearGradient>
+    <linearGradient id="wingGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff2a85"/>
+      <stop offset="100%" stop-color="#7c2ae8"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Subtle cyber grid -->
+  <g stroke="#00f0ff" stroke-opacity="0.14" stroke-width="2">
+    <line x1="0" y1="360" x2="512" y2="360"/>
+    <line x1="0" y1="410" x2="512" y2="410"/>
+    <line x1="0" y1="460" x2="512" y2="460"/>
+    <line x1="256" y1="320" x2="60" y2="512"/>
+    <line x1="256" y1="320" x2="170" y2="512"/>
+    <line x1="256" y1="320" x2="256" y2="512"/>
+    <line x1="256" y1="320" x2="342" y2="512"/>
+    <line x1="256" y1="320" x2="452" y2="512"/>
+  </g>
+  <!-- Stars -->
+  <circle cx="96" cy="110" r="3" fill="#00f0ff" opacity="0.8"/>
+  <circle cx="410" cy="130" r="4" fill="#ff2a85" opacity="0.8"/>
+  <circle cx="140" cy="240" r="2.5" fill="#ffffff" opacity="0.7"/>
+  <circle cx="380" cy="260" r="3" fill="#00f0ff" opacity="0.7"/>
+  <!-- Outer neon ring -->
+  <circle cx="256" cy="248" r="168" fill="none" stroke="#ff2a85" stroke-width="6" stroke-opacity="0.55" filter="url(#glow)"/>
+  <circle cx="256" cy="248" r="154" fill="none" stroke="#00f0ff" stroke-width="3" stroke-opacity="0.4"/>
+  <!-- Thruster flame -->
+  <polygon points="234,344 256,432 278,344" fill="#ff2a85" filter="url(#glow)"/>
+  <polygon points="244,344 256,396 268,344" fill="#ffe66d"/>
+  <!-- Wings -->
+  <polygon points="256,156 116,326 178,342 256,288 334,342 396,326" fill="url(#wingGlow)" filter="url(#glow)"/>
+  <!-- Main fuselage -->
+  <polygon points="256,96 202,324 256,356 310,324" fill="url(#shipBody)" filter="url(#glow)"/>
+  <!-- Cockpit -->
+  <polygon points="256,162 234,252 256,274 278,252" fill="#060612"/>
+  <polygon points="256,174 242,244 256,260 270,244" fill="#ff2a85" opacity="0.9"/>
+</svg>
